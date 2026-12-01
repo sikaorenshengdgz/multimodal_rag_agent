@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>Multimodal RAG Agent</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+        }
+
+        textarea {
+            width: 100%;
+            height: 100px;
+            padding: 10px;
+            box-sizing: border-box;
+        }
+
+        button {
+            margin-top: 10px;
+            padding: 10px 25px;
+            cursor: pointer;
+        }
+
+        #answer {
+            margin-top: 20px;
+            padding: 15px;
+            min-height: 100px;
+            background: #f2f2f2;
+            white-space: pre-wrap;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h2>Multimodal RAG Agent</h2>
+
+    <textarea id="question"
+              placeholder="请输入你的问题..."></textarea>
+
+    <br>
+
+    <button onclick="sendQuestion()">发送问题</button>
+
+    <h3>AI 回答：</h3>
+
+    <div id="answer"></div>
+
+    <script>
+        let eventSource = null;
+
+        function sendQuestion() {
+
+            const question = document.getElementById("question").value;
+            const answer = document.getElementById("answer");
+
+            if (!question.trim()) {
+                alert("请输入问题！");
+                return;
+            }
+
+            if (eventSource) {
+                eventSource.close();
+            }
+
+            answer.textContent = "AI 正在思考...\n";
+
+            const url = `/chat/stream?prompt=${encodeURIComponent(question)}`;
+
+            eventSource = new EventSource(url);
+
+            eventSource.onmessage = function(event) {
+
+                if (event.data === "[DONE]") {
+                    eventSource.close();
+                    return;
+                }
+
+                const data = JSON.parse(event.data);
+
+                answer.textContent += data.content;
+            };
+
+            eventSource.onerror = function() {
+                answer.textContent += "\n连接出现问题，请检查后端服务。";
+                eventSource.close();
+            };
+        }
+    </script>
+
+</body>
+</html>

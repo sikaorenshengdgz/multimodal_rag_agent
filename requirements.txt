@@ -1,0 +1,11 @@
+
+fastapi
+uvicorn[standard]
+pydantic-settings
+python-dotenv
+requests
+feedparser
+sentence-transformers
+rank-bm25
+jieba
+FlagEmbedding
